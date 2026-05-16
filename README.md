@@ -1,8 +1,8 @@
 # IaC Core Cloud Project -Terraform on AWS
 
-**Cloud Provider:**  AWS (ap-south-1 ) 
-**IaC Tool:**  Terraform >= 1.5.0 
-**Policy Engine:**  OPA via Conftest
+- **Cloud Provider:**  AWS (ap-south-1 ) 
+- **IaC Tool:**  Terraform >= 1.5.0 
+- **Policy Engine:**  OPA via Conftest
 
 ## Project Overview
 
@@ -22,10 +22,10 @@ The project provisions a secure and modular AWS environment that includes:
 
 The infrastructure is organized using reusable Terraform modules for:
 
-> Network
-> Compute
-> Storage
-> Database
+- Network
+- Compute
+- Storage
+- Database
 
 This project follows DevOps and DevSecOps principles by implementing:
 
@@ -37,6 +37,7 @@ This project follows DevOps and DevSecOps principles by implementing:
 
 ## Architecture Diagram
 
+```text
 Internet
     |
 Internet Gateway
@@ -78,9 +79,11 @@ ____|_________________________________________________
 Remote State:
   S3 Bucket: pragya-tfstate-<ACCOUNT_ID>-ap-south-1
   DynamoDB Table: terraform-lock
+```
 
 ## Project Structure
 
+```text
 iac-core-cloud-project/
 |
 |--main.tf
@@ -119,61 +122,62 @@ iac-core-cloud-project/
 |    |    |--main.tf
 |    |    |--variables.tf
 |    |    |--outputs.tf
+```
 
 ## Architecture Components
-> Networking
-  > Custom VPC
-  > 2 Public Subnets
-  > 2 Private Subnets
-  > Internet Gateway
-  > NAT Gateway
-  > Route Tables and Associations
-> Compute
-  > Amazon Linux 2 EC2 Instance
-  > Apache Web Server Installation using User Data
-  > Security Group with restricted SSH access
-> Storage
-  > Secure S3 Bucket
-  > Versioning Enabled
-  > Server-side Encryption Enabled
-  > Public Access Fully Blocked
-> Database
-  > MySQL RDS Instance
-  > Private Subnet Deployment
-  > Restricted Database Access using Security Groups
-> Terraform Backend
-  > Remote State Storage in S3
-  > State Locking using DynamoDB
-> Governance & Security
-  > OPA/Rego Policies
-  > Conftest Validation
-    > SSH Exposure Prevention
-    > Public RDS Prevention
-    > S3 Public Access Prevention
-    > EC2 Cost Control Policies
-> Terraform Drift Detection Script
-  > Infrastructure Validation
+- Networking
+  - Custom VPC
+  - 2 Public Subnets
+  - 2 Private Subnets
+  - Internet Gateway
+  - NAT Gateway
+  - Route Tables and Associations
+- Compute
+  - Amazon Linux 2 EC2 Instance
+  - Apache Web Server Installation using User Data
+  - Security Group with restricted SSH access
+- Storage
+  - Secure S3 Bucket
+  - Versioning Enabled
+  - Server-side Encryption Enabled
+  - Public Access Fully Blocked
+- Database
+  - MySQL RDS Instance
+  - Private Subnet Deployment
+  - Restricted Database Access using Security Groups
+- Terraform Backend
+  - Remote State Storage in S3
+  - State Locking using DynamoDB
+- Governance & Security
+  - OPA/Rego Policies
+  - Conftest Validation
+    - SSH Exposure Prevention
+    - Public RDS Prevention
+    - S3 Public Access Prevention
+    - EC2 Cost Control Policies
+- Terraform Drift Detection Script
+  - Infrastructure Validation
 
 ## Tools & Technologies Used
- > Terraform
- > AWS
- > OPA (Open Policy Agent)
- > Conftest
- > Bash Scripting
- > EC2
- > VPC
- > RDS
- > S3
- > DynamoDB
+ - Terraform
+ - AWS
+ - OPA (Open Policy Agent)
+ - Conftest
+ - Bash Scripting
+ - EC2
+ - VPC
+ - RDS
+ - S3
+ - DynamoDB
 
 ## Prerequisites
- __________________________________________________________________________________________________________
-|   Tool	                      Minimum Version	                        Purpose                        |
-| Terraform	                          >= 1.5.0	               Infrastructure provisioning using IaC       |
-| Amazon Web Services CLI        	  >= 2.x	               AWS authentication and resource management  | 
-| Git	                                  >= 2.x	               Version control and repository management   |
-| Conftest (OPA)	                  Latest	               Terraform policy validation and governance  |
-|__________________________________________________________________________________________________________|
+| Tool| Minimum Version | Purpose |
+|---|---|---|
+| Terraform | >= 1.5.0 | Infrastructure provisioning using IaC |
+| Amazon Web Services CLI | >= 2.x | AWS authentication and resource management  | 
+| Git | >= 2.x | Version control and repository management   |
+| Conftest (OPA) | Latest | Terraform policy validation and governance  |
+
 
 ## Run the following commands to verify that all required tools are installed successfully:
 ```bash
@@ -215,14 +219,11 @@ aws dynamodb create-table \
 --region ap-south-1
 ```
 ## Remote State
- ___________________________________________________________________________________________________
-| Component            | Resource                                   |            Purpose            |
-|----------------------|--------------------------------------------|-------------------------------|
-| State file           | S3 bucket `pragya-tfstate-<ID>-ap-south-1` | Stores `.tfstate`             |
-| State lock           | DynamoDB table `terraform-lock`            | Prevents concurrent applies   |
-| State path           | `project3/terraform.tfstate`               | Key within the S3 bucket      |
-|______________________|____________________________________________|_____________________________ _|
-
+ | Component   | Resource | Purpose |
+|---|---|---|
+| State file | S3 bucket `pragya-tfstate-<ID>-ap-south-1` | Stores `.tfstate` |
+| State lock | DynamoDB table `terraform-lock` | Prevents concurrent applies |
+| State path | `project3/terraform.tfstate` | Key within the S3 bucket |
 
 ### 3. Create/describe an EC2 Key Pair 
 ```bash
@@ -299,28 +300,27 @@ http://<ec2_public_ip>
 ```
 
 ## Security Best Practices Implemented
-SSH access restricted to personal public IP only
-RDS database deployed in private subnets
-S3 bucket public access blocked
-S3 encryption enabled
-Sensitive variables handled using environment variables
-Terraform state locking enabled
-Governance policies enforced before deployment
+- SSH access restricted to personal public IP only
+- RDS database deployed in private subnets
+- S3 bucket public access blocked
+- S3 encryption enabled
+- Sensitive variables handled using environment variables
+- Terraform state locking enabled
+- Governance policies enforced before deployment
 
 ## Policy-as-Code (OPA)
 
 The file `policy/terraform_policy.rego` enforces the following rules before any `terraform apply`:
- ____________________________________________________________________________________________________________________
-| Rule                        | Resource                                  | Description                             |
-|                             |                                           |                                         |
-| No world-open SSH           | `aws_security_group`                      | Port 22 must NOT be open to `0.0.0.0/0` |
-| RDS not public              | `aws_db_instance`                         | `publicly_accessible` must be `false`   |
-| S3 block public ACLs        | `aws_s3_bucket_public_access_block`       | `block_public_acls` must be `true`      |
-| S3 block public policy      | `aws_s3_bucket_public_access_block`       | `block_public_policy` must be `true`    |
-| S3 ignore public ACLs       | `aws_s3_bucket_public_access_block`       | `ignore_public_acls` must be `true`     |
-| S3 restrict public buckets  | `aws_s3_bucket_public_access_block`       | `restrict_public_buckets` must be `true`|
-| EC2 instance type           | `aws_instance`                            | Must use `t3.micro` for cost control    |
-|_____________________________|___________________________________________|_________________________________________|
+
+| Rule | Resource | Description |
+|---|---|---|
+| No world-open SSH | `aws_security_group` | Port 22 must NOT be open to `0.0.0.0/0` |
+| RDS not public | `aws_db_instance` | `publicly_accessible` must be `false` |
+| S3 block public ACLs | `aws_s3_bucket_public_access_block` | `block_public_acls` must be `true` |
+| S3 block public policy | `aws_s3_bucket_public_access_block` | `block_public_policy` must be `true` |
+| S3 ignore public ACLs | `aws_s3_bucket_public_access_block` | `ignore_public_acls` must be `true` |
+| S3 restrict public buckets | `aws_s3_bucket_public_access_block` | `restrict_public_buckets` must be `true` |
+| EC2 instance type | `aws_instance` | Must use `t3.micro` for cost control |
 
 Run policy check manually:
 ```bash
